@@ -1,0 +1,228 @@
+SAHA BEACH - Module "Gestion des reservations" (Abdelkader Hamdi)
+=================================================================
+
+IMPORTANT, A LIRE EN PREMIER
+----------------------------
+1. Ce dossier est une COPIE. Le projet original n'a pas ete touche.
+2. Deux choses manquent dans ce zip car elles n'ont pas ete envoyees en fichier :
+     - mainwindow.ui  (interface de Wissem)
+     - le dossier sql de Wissem (INSTALLER_BASE.bat, 1_creer_utilisateur.sql, 2_tables_clients.sql)
+   Copie-les depuis le projet original dans ce dossier, sans les modifier.
+3. ETAT DES TESTS (honnetement) :
+     - reservationwindow.ui : verifie avec l'outil uic de Qt, il se charge sans erreur.
+     - qrcodegen.cpp : compile et genere bien un QR code.
+     - Le reste du code C++ n'a PAS ete compile ici (pas de Qt C++ ni d'Oracle disponibles).
+       Aucune fonctionnalite n'a ete executee contre ta base Oracle.
+       C'est donc a tester sur ton PC : voir la liste "TESTS A FAIRE" a la fin.
+4. Le script sql/3_reservations.sql n'a PAS ete execute. Lis-le, puis lance-le toi-meme.
+
+
+FICHIERS
+--------
+Nouveaux (module Reservations) :
+  reservation.h / .cpp          classe Reservation : CRUD + les 5 metiers
+  reservationwindow.h/.cpp/.ui  fenetre du module (formulaire, filtres, tableau)
+  accueil.h / .cpp              petit ecran de depart : bouton Clients, bouton Reservations
+  qrcodegen.hpp / .cpp          bibliotheque libre (Nayuki, licence MIT) qui calcule le QR code
+  sql/3_reservations.sql        cree HISTORIQUE_RESERVATION + sequence, ajoute QR_CODE si absent
+  sql/0_verifier_structure.sql  requetes de verification (lecture seule)
+
+Modifies (fichiers partages) :
+  SahaBeach.pro   ajout des nouveaux fichiers a la fin, rien d'autre
+  main.cpp        2 lignes : #include "accueil.h" a la place de "mainwindow.h",
+                  et "Accueil w;" a la place de "MainWindow w;"
+
+Jamais touches : client.*, cameradialog.*, mainwindow.*, connexion.*, LISEZMOI.txt,
+                 les tables CLIENT, CHAMBRE et les donnees existantes.
+
+
+INSTALLATION
+------------
+1. Copier mainwindow.ui et le dossier sql de Wissem dans ce dossier.
+2. "Run SQL Command Line" :
+       connect hotel/hotel
+       @C:\chemin\vers\sql\0_verifier_structure.sql     (pour verifier, ne change rien)
+       @C:\chemin\vers\sql\3_reservations.sql           (une seule fois)
+3. Qt Creator > ouvrir SahaBeach.pro > kit MinGW 64-bit > Ctrl+R.
+
+
+HYPOTHESES SUR LA BASE (a confirmer avec le resultat de 0_verifier_structure.sql)
+---------------------------------------------------------------------------------
+  - RESERVATION a les colonnes : REFERENCE, DATE_RESERVATION, DATE_ARRIVEE, DATE_DEPART,
+    NB_PERSONNES, PRIX_TOTAL, STATUT, ID_CLIENT, NUM_CHAMBRE (vues dans client.cpp).
+  - CHAMBRE a les colonnes NUM_CHAMBRE, CAPACITE, PRIX_NUIT (cahier des charges).
+  - Les statuts sont ecrits "Confirmée", "En attente", "Annulée".
+    Si ta base les ecrit autrement (ou a une contrainte CHECK), il faut changer
+    les 3 lignes STATUT_... en haut de reservation.h. C'est le seul endroit.
+  - REFERENCE : le code s'adapte tout seul, NUMBER (1, 2, 3...) ou VARCHAR2 (RES-20261211-001).
+
+
+=====================================================================
+EXPLICATION DU CODE EN FRANCAIS SIMPLE
+=====================================================================
+
+1) L'idee generale
+   Le module copie l'architecture de Wissem :
+     - une classe "metier" (Reservation) qui parle a Oracle avec des requetes SQL,
+     - une fenetre (ReservationWindow) qui lit le formulaire et appelle la classe,
+     - un fichier .ui qui decrit l'interface.
+   La fenetre ne contient aucun SQL. Tout le SQL est dans reservation.cpp.
+
+2) accueil.h / accueil.cpp
+   Une petite fenetre avec deux boutons. Quand on clique sur "Gestion des clients",
+   elle cree la fenetre MainWindow de Wissem et l'affiche. Quand on clique sur
+   "Gestion des reservations", elle cree ReservationWindow. La fenetre est creee
+   une seule fois (au premier clic), ensuite elle est juste reaffichee.
+   Grace a cet ecran, on n'a pas eu besoin d'ajouter un bouton dans mainwindow.ui.
+
+3) reservation.h
+   - struct CriteresReservation : range dans un seul objet tout ce que l'utilisateur
+     a choisi : champ de recherche, texte, statut, periode, colonne de tri, ordre.
+   - struct ChoixListe : une ligne des listes deroulantes Client et Chambre
+     (la valeur enregistree, le texte affiche, la capacite et le prix de la chambre).
+   - class Reservation : les attributs du cahier des charges (reference, dates,
+     nb_personnes, prix_total, statut, id_client, num_chambre) et les fonctions.
+
+4) reservation.cpp, le CRUD
+   - ajouter() : fabrique une reference unique, puis fait un INSERT dans RESERVATION.
+     DATE_RESERVATION = la date du jour (TRUNC(SYSDATE)). Ensuite elle ecrit une ligne
+     "CREATION" dans l'historique. Les deux ecritures sont dans une transaction :
+     si l'INSERT echoue, on fait rollback et rien n'est enregistre.
+   - afficher(criteres) : un SELECT avec jointure sur CLIENT pour montrer le nom.
+     La requete est construite petit a petit : on ajoute un "AND ..." pour chaque
+     critere rempli, puis un "ORDER BY" pour le tri. Les valeurs tapees par
+     l'utilisateur passent par bindValue (":texte"), jamais collees dans le SQL :
+     cela protege contre l'injection SQL.
+   - modifier(reference) : charge d'abord l'ancienne reservation, fait l'UPDATE,
+     puis compare ancien et nouveau pour ecrire dans l'historique ce qui a change
+     (exemple : "depart : 14/12/2026 -> 16/12/2026").
+   - supprimer(reference) : DELETE. Les lignes d'historique partent avec
+     (ON DELETE CASCADE dans le script SQL).
+
+5) Les 5 metiers
+   Metier 1, recherche avancee : par reference, nom du client ou numero de chambre.
+     SQL : UPPER(colonne) LIKE UPPER('%texte%'), donc sans difference majuscule/minuscule.
+   Metier 2, tri selon 3 criteres : date de reservation, date d'arrivee, prix total,
+     en ordre croissant ou decroissant. La colonne est choisie dans une liste fermee.
+   Metier 3, filtre par statut et periode : STATUT = ..., et pour la periode on garde
+     les sejours qui touchent l'intervalle : arrivee <= fin ET depart >= debut.
+   Metier 4, QR code unique : contenuQr() construit un texte avec la reference, le client,
+     la chambre, les dates et le statut. Comme la reference est unique, le QR code l'est
+     aussi. imageQr() donne ce texte a la bibliotheque qrcodegen, qui renvoie une grille
+     de cases noires et blanches, et on dessine chaque case noire avec QPainter.
+     Le texte est aussi range dans la colonne QR_CODE. On peut enregistrer l'image en PNG.
+   Metier 5, historique : enregistrerHistorique() ajoute une ligne dans
+     HISTORIQUE_RESERVATION (date, type CREATION / MODIFICATION / ANNULATION, details,
+     reference). Elle est appelee automatiquement par ajouter(), modifier() et annuler().
+     historique() relit ces lignes pour une reservation ou pour toutes.
+     annuler() ne supprime rien : elle met le statut a "Annulée".
+
+6) Les regles de gestion (controle de saisie)
+   - la date de depart doit etre apres la date d'arrivee ;
+   - pour un ajout, l'arrivee ne peut pas etre dans le passe ;
+   - le nombre de personnes ne depasse pas la capacite de la chambre ;
+   - chambreDisponible() : on compte les autres reservations non annulees de la meme
+     chambre qui chevauchent les dates. Deux sejours se chevauchent si
+     arrivee_1 < depart_2 ET depart_1 > arrivee_2. Si le compte est 0, la chambre est libre.
+   - le prix total n'est pas tape : il est calcule, nombre de nuits x prix d'une nuit.
+
+7) reservationwindow.cpp
+   - Le constructeur remplit les listes, puis relie les filtres a rafraichir() :
+     des qu'on tape ou qu'on change un filtre, le tableau se met a jour.
+   - rafraichir() : lit les filtres, remplit un CriteresReservation, appelle
+     Reservation::afficher() et donne le resultat au tableau.
+   - Les fonctions on_pushButton_xxx_clicked() sont reliees automatiquement aux
+     boutons du .ui grace a leur nom.
+   - Clic sur une ligne du tableau : chargerDepuisBase() relit la reservation et
+     remplit le formulaire, puis le QR code s'affiche.
+   - showEvent() : a chaque ouverture, on relit clients et chambres, donc un client
+     ajoute par le module de Wissem apparait tout de suite.
+
+8) sql/3_reservations.sql
+   Un bloc PL/SQL qui verifie avant de creer : il n'ajoute QR_CODE que si la colonne
+   manque, ne cree la table et la sequence que si elles n'existent pas. On peut donc
+   le relancer sans danger. La colonne REFERENCE de l'historique prend le meme type
+   que celle de RESERVATION.
+
+
+=====================================================================
+TAFSIR EL CODE BEL DERJA
+=====================================================================
+
+1) El fekra el kol
+   El module mte3i yemchi 3la nafs el tari9a mta3 Wissem :
+     - classe "Reservation" hiya elli tahki m3a Oracle (el SQL el kol fiha),
+     - fenetre "ReservationWindow" ta9ra el formulaire w t3ayet lel classe,
+     - fichier .ui fih el interface.
+   El fenetre ma fiha hata requete SQL. El SQL el kol fi reservation.cpp.
+
+2) accueil
+   Chbek sghir fih zouz boutonet. Ki tenzel 3la "Gestion des clients" yhell el fenetre
+   mta3 Wissem kima hiya. Ki tenzel 3la "Gestion des réservations" yhell el fenetre mte3i.
+   Haka ma messinech mainwindow.ui mta3 Wissem jemla. Fi main.cpp tbadlou zouz stour barka.
+
+3) El CRUD
+   - ajouter() : ta3mel reference jdida (ma tet3awedch), ba3d INSERT fi RESERVATION,
+     w tekteb star "CREATION" fel historique. El zouz fi transaction : ken el INSERT
+     ma mchech, na3mlou rollback w ma yetsajel chay.
+   - afficher() : SELECT m3a jointure 3la CLIENT bech yodhher esm el client.
+     El requete tetebna chwaya chwaya : kol critere m3ammer nzidoulou "AND ...".
+     Elli yektbou el utilisateur yet3adda b bindValue, mouch mlasse9 fel SQL,
+     hedha yahmi mel injection SQL.
+   - modifier() : ta9ra el reservation el 9dima, ta3mel UPDATE, w t9aren el 9dim
+     bel jdid bech tekteb fel historique chnowa tbadel bedhabt.
+   - supprimer() : DELETE. El historique mte3ha yetfassakh m3aha (ON DELETE CASCADE).
+
+4) El 5 métiers
+   Métier 1 : recherche bel reference, wala esm el client, wala num el chambre.
+     LIKE m3a UPPER, ya3ni majuscule wala minuscule kif kif.
+   Métier 2 : tri 3la 3 critères : date de réservation, date d'arrivée, prix total,
+     croissant wala décroissant.
+   Métier 3 : filtre bel statut w bel période. El période : nkhaliw el séjours elli
+     ymessou el intervalle : arrivée <= e5er nhar W départ >= awel nhar.
+   Métier 4 : QR code. contenuQr() ta3mel texte fih el reference, el client, el chambre,
+     el dates. El reference wa7da barka, donc el QR code zeda wa7ed barka.
+   imageQr() ta3ti el texte lel bibliothèque qrcodegen, hiya trajja3 grille mta3
+     mraba3at k7ol w bidh, w a7na narsmouhom b QPainter. Tnajem tsajlou PNG.
+   Métier 5 : historique. Kol ma ta3mel ajout, modification wala annulation, yetkteb
+     wa7dou star fi HISTORIQUE_RESERVATION (el date, el type, el détails, el reference).
+     El bouton "Historique" ywarrik el stour hedhom.
+     annuler() ma tfassakh chay : tbadel el statut l "Annulée" barka.
+
+5) El 9wa3ed (contrôle de saisie)
+   - date de départ lazem ba3d date d'arrivée ;
+   - fel ajout, el arrivée ma tnajemch tkoun fel madhi ;
+   - 3dad el 3bed ma yfoutch el capacité mta3 el chambre ;
+   - chambreDisponible() : na7sbou el réservations lokhrin (mouch annulées) 3la nafs
+     el chambre elli yetdakhlou m3a el dates. Ken el 7sab 0, el chambre fergha.
+     Zouz séjours yetdakhlou ken : arrivée_1 < départ_2 W départ_1 > arrivée_2.
+   - el prix total ma yetktebch bel yed : yet7seb wa7dou, 3dad el lyeli x prix el lila.
+
+6) El fenetre
+   - rafraichir() : ta9ra el filtres, t3ammer CriteresReservation, t3ayet l
+     Reservation::afficher() w t7ot el résultat fel tableau. Tet3ayet kol ma tbadel filtre.
+   - el fonctions on_pushButton_xxx_clicked() yetrabtou wa7adhom bel boutonet mel esm.
+   - ki tenzel 3la star fel tableau, el formulaire yet3ammer w el QR code yodhher.
+   - showEvent() : kol ma tet7al el fenetre n3awdou na9raw el clients w el chambres,
+     donc client zedou Wissem yodhher 3andek toul.
+
+7) El script SQL
+   Bloc PL/SQL ythabbet 9bal ma ya3mel : yzid QR_CODE ken mahich mawjouda, yasna3
+   el table w el séquence ken mahomch mawjoudin. Tnajem t3awed tlansih bla mochkla.
+   Ma ymess la CLIENT la CHAMBRE la el données el mawjouda.
+
+
+TESTS A FAIRE SUR TON PC (rien de tout cela n'a ete execute ici)
+----------------------------------------------------------------
+  [ ] le projet compile (Ctrl+R) et l'ecran d'accueil s'ouvre
+  [ ] le bouton "Gestion des clients" ouvre le module de Wissem, qui marche comme avant
+  [ ] ajouter une reservation : elle apparait dans la liste, avec une reference
+  [ ] le prix total = nuits x prix de la chambre
+  [ ] meme chambre, memes dates : l'ajout est refuse
+  [ ] plus de personnes que la capacite : refuse
+  [ ] modifier, annuler, supprimer
+  [ ] recherche par reference, par nom, par chambre
+  [ ] tri sur les 3 criteres, filtre par statut, filtre par periode
+  [ ] le QR code s'affiche, se scanne avec un telephone, s'enregistre en PNG
+  [ ] l'historique montre CREATION, MODIFICATION, ANNULATION
+  [ ] dans le module Clients, le nombre de sejours du client a bien augmente

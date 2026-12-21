@@ -1,0 +1,65 @@
+SAHA BEACH - Module "Gestion des clients" (Zitouni Wissem)
+=========================================================
+
+Ce dossier contient tout ce qui a servi a creer l'application :
+  - le code source Qt / C++ (SahaBeach.pro, *.h, *.cpp, mainwindow.ui)
+  - le dossier sql : scripts Oracle + INSTALLER_BASE.bat
+
+
+CE QU'IL FAUT SUR LE PC
+-----------------------
+  - Oracle Database XE 11g (pilote ODBC "Oracle in XE", installe avec Oracle)
+  - Qt 6 avec le kit "MinGW 64-bit" et le module "Qt Multimedia"
+    (dans l'installateur Qt : Qt 6.x > Additional Libraries > Qt Multimedia)
+
+
+ETAPE 1 - CREER LA BASE (une seule fois)
+----------------------------------------
+Double-cliquer sur  sql\INSTALLER_BASE.bat
+  1. il demande le mot de passe SYSTEM d'Oracle
+  2. il cree l'utilisateur Oracle HOTEL (mot de passe : hotel)
+  3. il cree les tables CLIENT, CHAMBRE, RESERVATION + des donnees de test
+  4. il cree la source ODBC 64 bits "HotelDSN"
+
+Sans le .bat (a la main) :
+  - "Run SQL Command Line" :
+        connect system
+        @C:\chemin\vers\sql\1_creer_utilisateur.sql
+        connect hotel/hotel
+        @C:\chemin\vers\sql\2_tables_clients.sql
+  - "Sources de donnees ODBC (64 bits)" > Ajouter > "Oracle in XE"
+        Data Source Name = HotelDSN
+        TNS Service Name = XE
+        User ID          = HOTEL
+
+
+ETAPE 2 - OUVRIR ET LANCER L'APPLICATION
+----------------------------------------
+  1. Qt Creator > Fichier > Ouvrir un fichier ou projet > SahaBeach.pro
+  2. Choisir le kit "Desktop Qt 6.x MinGW 64-bit" > Configure Project
+  3. Ctrl+R pour compiler et lancer
+
+
+ROLE DE CHAQUE FICHIER
+----------------------
+  SahaBeach.pro      fichier projet Qt (a ouvrir en premier)
+  main.cpp           demarrage : style, connexion Oracle, fenetre principale
+  connexion.h/.cpp   connexion Qt -> Oracle (source ODBC HotelDSN)
+  client.h/.cpp      classe Client : CRUD + recherche, tri, filtres, fiche PDF/Word
+  cameradialog.h/.cpp  fenetre webcam pour prendre la photo du client
+  mainwindow.ui      interface (s'ouvre dans Qt Designer)
+  mainwindow.h/.cpp  actions des boutons de l'interface
+
+
+FONCTIONNALITES (cahier des charges)
+------------------------------------
+  CRUD      ajouter, afficher, modifier, supprimer un client (avec controle de saisie)
+  Metier 1  recherche avancee par nom, prenom, telephone ou e-mail
+  Metier 2  tri selon 3 criteres : nom, date d'inscription, nombre de sejours
+  Metier 3  filtre par nationalite, statut ou historique de reservation
+  Metier 4  photo du client : capture webcam ou import d'un fichier
+  Metier 5  fiche client (informations + historique des reservations) en PDF ou Word
+
+  Le nombre de sejours n'est pas stocke : il est calcule a partir de RESERVATION.
+  Les tables CHAMBRE et RESERVATION servent aux tests ; leurs modules
+  appartiennent a Hamdi Yakine (chambres) et Abdelkader Hamdi (reservations).
