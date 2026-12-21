@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1280</width>
+    <height>760</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>SAHA BEACH – Gestion des clients</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="verticalLayout_principal">
+    <item>
+     <widget class="QLabel" name="label_titre">
+      <property name="text">
+       <string>&lt;span style=&quot;font-size:18pt; font-weight:600;&quot;&gt;SAHA BEACH&lt;/span&gt;&amp;nbsp;&amp;nbsp;&lt;span style=&quot;font-size:12pt;&quot;&gt;Gestion des clients&lt;/span&gt;</string>
+      </property>
+      <property name="textFormat">
+       <enum>Qt::RichText</enum>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_corps">
+      <item>
+       <widget class="QGroupBox" name="groupBox_fiche">
+        <property name="minimumSize">
+         <size>
+          <width>380</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>400</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="title">
+         <string>Fiche client</string>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_fiche">
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_photo">
+           <item>
+            <widget class="QLabel" name="label_photo">
+             <property name="minimumSize">
+              <size>
+               <width>140</width>
+               <height>140</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>140</width>
+               <height>140</height>
+              </size>
+             </property>
+             <property name="text">
+              <string>Aucune photo</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="verticalLayout_boutonsPhoto">
+             <item>
+              <widget class="QPushButton" name="pushButton_capturer">
+               <property name="text">
+                <string>Prendre une photo</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_importer">
+               <property name="text">
+                <string>Importer une photo</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_retirerPhoto">
+               <property name="text">
+                <string>Retirer la photo</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <spacer name="verticalSpacer_photo">
+               <property name="orientation">
+                <enum>Qt::Vertical</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>20</width>
+                 <height>10</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QFormLayout" name="formLayout_client">
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_nom">
+             <property name="text">
+              <string>Nom</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLineEdit" name="lineEdit_nom"/>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="label_prenom">
+             <property name="text">
+              <string>Prénom</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QLineEdit" name="lineEdit_prenom"/>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="label_telephone">
+             <property name="text">
+              <string>Téléphone</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QLineEdit" name="lineEdit_telephone">
+             <property name="placeholderText">
+              <string>+21698123456</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="0">
+            <widget class="QLabel" name="label_email">
+             <property name="text">
+              <string>E-mail</string>
+             </property>
+            </widget>
+           </item>
+           <item row="3" column="1">
+            <widget class="QLineEdit" name="lineEdit_email">
+             <property name="placeholderText">
+              <string>nom@exemple.com</string>
+             </property>
+            </widget>
+           </item>
+           <item row="4" column="0">
+            <widget class="QLabel" name="label_adresse">
+             <property name="text">
+              <string>Adresse</string>
+             </property>
+            </widget>
+           </item>
+           <item row="4" column="1">
+            <widget class="QLineEdit" name="lineEdit_adresse"/>
+           </item>
+           <item row="5" column="0">
+            <widget class="QLabel" name="label_nationalite">
+             <property name="text">
+              <string>Nationalité</string>
+             </property>
+            </widget>
+           </item>
+           <item row="5" column="1">
+            <widget class="QComboBox" name="comboBox_nationalite">
+             <property name="editable">
+              <bool>true</bool>
+             </property>
+             <item>
+              <property name="text">
+               <string>Tunisienne</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Algérienne</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Libyenne</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Marocaine</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Française</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Italienne</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Allemande</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Britannique</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Espagnole</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Belge</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="6" column="0">
+            <widget class="QLabel" name="label_statut">
+             <property name="text">
+              <string>Statut</string>
+             </property>
+            </widget>
+           </item>
+           <item row="6" column="1">
+            <widget class="QComboBox" name="comboBox_statut">
+             <item>
+              <property name="text">
+               <string>Actif</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>VIP</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Inactif</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="7" column="0">
+            <widget class="QLabel" name="label_inscription">
+             <property name="text">
+              <string>Date d'inscription</string>
+             </property>
+            </widget>
+           </item>
+           <item row="7" column="1">
+            <widget class="QDateEdit" name="dateEdit_inscription">
+             <property name="displayFormat">
+              <string>dd/MM/yyyy</string>
+             </property>
+             <property name="calendarPopup">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QGridLayout" name="gridLayout_crud">
+           <item row="0" column="0">
+            <widget class="QPushButton" name="pushButton_ajouter">
+             <property name="text">
+              <string>Ajouter</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QPushButton" name="pushButton_modifier">
+             <property name="text">
+              <string>Modifier</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QPushButton" name="pushButton_supprimer">
+             <property name="text">
+              <string>Supprimer</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QPushButton" name="pushButton_nouveau">
+             <property name="text">
+              <string>Nouveau client</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="verticalSpacer_fiche">
+           <property name="orientation">
+            <enum>Qt::Vertical</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>20</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="verticalLayout_liste">
+        <item>
+         <widget class="QGroupBox" name="groupBox_recherche">
+          <property name="title">
+           <string>Recherche, filtres et tri</string>
+          </property>
+          <layout class="QGridLayout" name="gridLayout_recherche">
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_recherche">
+             <property name="text">
+              <string>Rechercher par</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QComboBox" name="comboBox_champRecherche">
+             <item>
+              <property name="text">
+               <string>Nom</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Prénom</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Téléphone</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>E-mail</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="0" column="2" colspan="4">
+            <widget class="QLineEdit" name="lineEdit_recherche">
+             <property name="placeholderText">
+              <string>Tapez pour rechercher…</string>
+             </property>
+             <property name="clearButtonEnabled">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="label_filtreNationalite">
+             <property name="text">
+              <string>Nationalité</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QComboBox" name="comboBox_filtreNationalite"/>
+           </item>
+           <item row="1" column="2">
+            <widget class="QLabel" name="label_filtreStatut">
+             <property name="text">
+              <string>Statut</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="3">
+            <widget class="QComboBox" name="comboBox_filtreStatut">
+             <item>
+              <property name="text">
+               <string>Tous</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Actif</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>VIP</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Inactif</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="1" column="4">
+            <widget class="QLabel" name="label_filtreHistorique">
+             <property name="text">
+              <string>Réservations</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="5">
+            <widget class="QComboBox" name="comboBox_filtreHistorique">
+             <item>
+              <property name="text">
+               <string>Tous les clients</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Avec réservations</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Sans réservation</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="label_tri">
+             <property name="text">
+              <string>Trier par</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QComboBox" name="comboBox_tri">
+             <item>
+              <property name="text">
+               <string>Nom</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Date d'inscription</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Nombre de séjours</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="2" column="2">
+            <widget class="QLabel" name="label_ordre">
+             <property name="text">
+              <string>Ordre</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="3">
+            <widget class="QComboBox" name="comboBox_ordre">
+             <item>
+              <property name="text">
+               <string>Croissant</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Décroissant</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="2" column="5">
+            <widget class="QPushButton" name="pushButton_reinitialiser">
+             <property name="text">
+              <string>Réinitialiser</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTableView" name="tableView_clients">
+          <property name="editTriggers">
+           <set>QAbstractItemView::NoEditTriggers</set>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <property name="selectionMode">
+           <enum>QAbstractItemView::SingleSelection</enum>
+          </property>
+          <property name="selectionBehavior">
+           <enum>QAbstractItemView::SelectRows</enum>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="horizontalLayout_bas">
+          <item>
+           <widget class="QLabel" name="label_compteur">
+            <property name="text">
+             <string>0 client</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="horizontalSpacer_bas">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButton_fichePdf">
+            <property name="text">
+             <string>Fiche client en PDF</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButton_ficheWord">
+            <property name="text">
+             <string>Fiche client en Word</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
